@@ -12,6 +12,12 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { PresenceModule } from './modules/presence/presence.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { ViewsModule } from './modules/views/views.module';
+import { SearchModule } from './modules/search/search.module';
+import { FiltersModule } from './modules/filters/filters.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+
+// --- новый модуль модерации ---
+import { ModerationModule } from './modules/moderation/moderation.module';
 
 /**
  * 🧠 Главный модуль приложения STP.V2
@@ -19,10 +25,8 @@ import { ViewsModule } from './modules/views/views.module';
  */
 @Module({
   imports: [
-    // ✅ Планировщик (используется в RecommendationsService для cron-задачи)
     ScheduleModule.forRoot(),
 
-    // ✅ Модули системы
     AuthModule,
     UsersModule,
     ListingsModule,
@@ -31,8 +35,14 @@ import { ViewsModule } from './modules/views/views.module';
     NotificationsModule,
     UploadsModule,
     PresenceModule,
-    RecommendationsModule, // модуль рекомендаций (просмотры + рекомендации)
-    ViewsModule, // если используется для статистики просмотров
+    RecommendationsModule,
+    ViewsModule,
+    SearchModule,
+    FiltersModule,
+    CategoriesModule,
+
+    // ✅ добавлен новый модуль
+    ModerationModule,
   ],
 })
 export class AppModule {}

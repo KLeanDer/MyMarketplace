@@ -1,20 +1,25 @@
 {
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
+    /* --- Модульна система (Виправлення) --- */
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2021", // Більш стабільна ціль для NestJS
     "esModuleInterop": true,
-    "isolatedModules": true,
-    "declaration": true,
-    "removeComments": true,
+    "allowSyntheticDefaultImports": true,
+
+    /* --- Декоратори (У вас були правильні) --- */
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "ES2023",
+
+    /* --- Налаштування компіляції --- */
+    "declaration": true,
+    "removeComments": true,
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
     "incremental": true,
+
+    /* --- Перевірки (Безпечні налаштування) --- */
     "skipLibCheck": true,
     "strictNullChecks": true,
     "forceConsistentCasingInFileNames": true,

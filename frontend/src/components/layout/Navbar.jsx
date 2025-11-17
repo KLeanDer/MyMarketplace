@@ -1,18 +1,19 @@
 ﻿import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
 import { useChatSocket } from "../../sockets/chat.hook";
-import { LogOut, MessageSquare, Plus, User } from "lucide-react";
+import { LogOut, MessageSquare, Plus, User, ShieldAlert } from "lucide-react";
+import { logout as doLogout, getCurrentUser } from "../../api/auth";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const user = getCurrentUser(); // берём юзера из localStorage
   const navigate = useNavigate();
   const { unreadCount } = useChatSocket(null, null, { currentUserId: user?.id });
 
   const handleLogout = () => {
-    logout();
+    doLogout();
     navigate("/");
+    window.location.reload(); // чтобы сразу обновился интерфейс
   };
 
   return (
@@ -40,7 +41,6 @@ export default function Navbar() {
             <NavItem to="/chat" icon={<MessageSquare size={16} />}>
               Чати
             </NavItem>
-
             {unreadCount > 0 && (
               <span
                 className="
@@ -56,7 +56,19 @@ export default function Navbar() {
             )}
           </div>
 
-          {user && <NavItem to="/profile/buyer" icon={<User size={16} />}>Профіль</NavItem>}
+          {/* --- Профіль --- */}
+          {user && (
+            <NavItem to="/profile/buyer" icon={<User size={16} />}>
+              Профіль
+            </NavItem>
+          )}
+
+          {/* 🔹 Только для модераторов и админов */}
+          {(user?.role === "moderator" || user?.role === "admin") && (
+            <NavItem to="/moderation" icon={<ShieldAlert size={16} />}>
+              Модерація
+            </NavItem>
+          )}
         </div>
 
         {/* --- ПРАВАЯ ЧАСТЬ --- */}
@@ -72,7 +84,9 @@ export default function Navbar() {
                   alt="avatar"
                   className="w-9 h-9 rounded-full border border-neutral-300 shadow-sm"
                 />
-                <span className="text-sm font-medium text-neutral-800">{user.name}</span>
+                <span className="text-sm font-medium text-neutral-800">
+                  {user.name}
+                </span>
               </button>
               <button
                 onClick={handleLogout}
@@ -119,6 +133,11 @@ export default function Navbar() {
             Чати
           </NavItem>
           {user && <NavItem to="/profile/buyer" icon={<User size={16} />}>Профіль</NavItem>}
+          {(user?.role === "moderator" || user?.role === "admin") && (
+            <NavItem to="/moderation" icon={<ShieldAlert size={16} />}>
+              Модерація
+            </NavItem>
+          )}
 
           {user ? (
             <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">

@@ -9,26 +9,24 @@ export default function ImageUploader({ form, setForm }) {
   const fileInputRef = useRef(null);
   const MAX_IMAGES = 10;
 
-  // === Добавление файлов в локальный стейт ===
-  const handleFiles = (files) => {
+  // === Добавление файлов ===
+  const handleFiles = async (files) => {
     setError(null);
-
     const currentCount = form.images.length;
     const availableSlots = MAX_IMAGES - currentCount;
-
     if (files.length > availableSlots) {
-      setError(`Максимум ${MAX_IMAGES} фото. Ви можете додати ще ${availableSlots}.`);
+      setError(`Максимум ${MAX_IMAGES} фото.`);
       files = files.slice(0, availableSlots);
     }
 
-    const previews = files.map((file) => ({
+    const processed = files.map((file) => ({
       file,
       preview: URL.createObjectURL(file),
     }));
 
     setForm((prev) => ({
       ...prev,
-      images: [...prev.images, ...previews],
+      images: [...prev.images, ...processed],
     }));
   };
 
@@ -38,16 +36,13 @@ export default function ImageUploader({ form, setForm }) {
     handleFiles(Array.from(e.dataTransfer.files));
   };
 
-  // === Удалить фото ===
   const removeImage = (preview) => {
-    setError(null);
     setForm((prev) => ({
       ...prev,
       images: prev.images.filter((img) => img.preview !== preview),
     }));
   };
 
-  // === Сделать главным ===
   const setMainImage = (preview) => {
     setForm((prev) => {
       const selected = prev.images.find((img) => img.preview === preview);
@@ -61,14 +56,13 @@ export default function ImageUploader({ form, setForm }) {
 
   return (
     <div className="space-y-4">
-      {/* === Ошибка === */}
       {error && (
         <p className="text-red-600 text-sm font-medium bg-red-50 border border-red-200 rounded-lg p-2 text-center">
           {error}
         </p>
       )}
 
-      {/* === Если фото нет === */}
+      {/* === Без фото === */}
       {form.images.length === 0 && (
         <motion.div
           onClick={() => fileInputRef.current.click()}
@@ -84,8 +78,9 @@ export default function ImageUploader({ form, setForm }) {
             Перетягніть фото сюди або{" "}
             <span className="underline decoration-neutral-500">додайте файл</span>
           </p>
-          <p className="text-neutral-500 text-sm mt-2">PNG, JPG, до 10 MB за файл</p>
-
+          <p className="text-neutral-500 text-sm mt-2">
+            PNG, JPG, до 10 MB за файл
+          </p>
           <input
             type="file"
             multiple
@@ -97,10 +92,9 @@ export default function ImageUploader({ form, setForm }) {
         </motion.div>
       )}
 
-      {/* === Если фото есть === */}
+      {/* === Фото есть === */}
       {form.images.length > 0 && (
         <>
-          {/* Главное фото */}
           <motion.div
             className="relative w-full aspect-[4/3] sm:aspect-[3/2] rounded-2xl overflow-hidden border border-neutral-300 bg-neutral-100"
             initial={{ opacity: 0, scale: 0.97 }}
@@ -130,7 +124,6 @@ export default function ImageUploader({ form, setForm }) {
             </button>
           </motion.div>
 
-          {/* Остальные фото + кнопка добавления */}
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
             {otherImages.map((img, i) => (
               <motion.div
@@ -139,31 +132,24 @@ export default function ImageUploader({ form, setForm }) {
                 animate={{ opacity: 1, scale: 1 }}
                 className="relative group rounded-xl overflow-hidden border border-neutral-300 bg-neutral-50"
               >
-                {/* Само фото */}
                 <img
                   src={img.preview}
                   alt={`uploaded-${i}`}
                   className="w-full h-28 object-cover rounded-xl transition-transform duration-300 cursor-pointer group-hover:scale-[1.03]"
-                  onClick={() => setPreviewIndex(i + 1)} // 👈 при клике открывается просмотр
+                  onClick={() => setPreviewIndex(i + 1)}
                 />
-
-                {/* Кнопка "зробити головним" */}
                 <button
                   onClick={() => setMainImage(img.preview)}
                   className="absolute bottom-1 left-1 text-xs bg-black/60 hover:bg-black/80 text-white px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition"
                 >
                   Зробити головним
                 </button>
-
-                {/* Кнопка удаления */}
                 <button
                   onClick={() => removeImage(img.preview)}
                   className="absolute top-1 right-1 bg-black/60 hover:bg-black/80 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
                 >
                   <X className="w-4 h-4" />
                 </button>
-
-                {/* Кнопка увеличения */}
                 <button
                   onClick={() => setPreviewIndex(i + 1)}
                   className="absolute bottom-1 right-1 bg-black/60 hover:bg-black/80 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
@@ -173,7 +159,6 @@ export default function ImageUploader({ form, setForm }) {
               </motion.div>
             ))}
 
-            {/* Добавить фото */}
             {form.images.length < MAX_IMAGES && (
               <motion.div
                 onClick={() => fileInputRef.current.click()}
@@ -200,7 +185,6 @@ export default function ImageUploader({ form, setForm }) {
         </>
       )}
 
-      {/* === Просмотр фото === */}
       {previewIndex !== null && (
         <ImagePreviewModal
           images={form.images.map((img) => img.preview)}

@@ -1,30 +1,75 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumber } from 'class-validator';
+// src/modules/listings/dto/create-listing.dto.ts
+
+import {
+  IsString,
+  IsNumber,
+  IsBoolean,
+  IsArray,
+  IsUUID,
+  IsOptional, 
+  IsObject, // 👈 Додано
+  MinLength,
+  IsNotEmpty
+} from 'class-validator';
 
 export class CreateListingDto {
+  @IsString()
   @IsNotEmpty()
-  @IsString()
-  title: string;
+  @MinLength(5)
+  title: string;
 
+  @IsString()
   @IsNotEmpty()
-  @IsString()
-  description: string;
+  @MinLength(20)
+  description: string;
 
+  @IsNumber()
   @IsNotEmpty()
-  @IsNumber()
-  price: number;
+  price: number;
 
+  @IsUUID()
+  @IsNotEmpty()
+  categoryId: string; 
+
+  @IsOptional()
+  @IsUUID()
+  brandId?: string; 
+
+  @IsString()
+  @IsNotEmpty()
+  city: string; 
+
+  @IsString()
+  @IsNotEmpty()
+  condition: string; // new | used_like_new | etc.
+
+  @IsOptional()
+  @IsBoolean()
+  isOriginal?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  deliveryAvailable?: boolean;
+
+  @IsString()
+  @IsNotEmpty()
+  contactName: string;
+
+  @IsOptional()
+  @IsString()
+  contactPhone?: string;
+
+  @IsArray()
+  @IsNotEmpty()
+  images: string[];
+  
   @IsOptional()
   @IsString()
-  category?: string;
+  status?: string; // 👈 Поле 'status' з вашого старого коду
 
+  // ⭐️ === ВИРІШЕННЯ ПОМИЛКИ TS2339 === ⭐️
   @IsOptional()
-  images?: string[];
-
-  @IsOptional()
-  @IsString()
-  contactName?: string;
-
-  @IsOptional()
-  @IsString()
-  contactPhone?: string;
+  @IsObject()
+  // Прийме об'єкт типу: {"mileage": 50000, "fuelType": "gasoline"}
+  attributes?: Record<string, any>;
 }

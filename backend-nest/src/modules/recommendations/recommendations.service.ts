@@ -80,7 +80,7 @@ export class RecommendationsService {
       const recentViews = await this.prisma.listingView.findMany({
         where: { userId },
         include: {
-          listing: { select: { category: true } },
+          listing: { select: { categoryId: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 50,
@@ -88,7 +88,7 @@ export class RecommendationsService {
 
       const freq: Record<string, number> = {};
       for (const v of recentViews) {
-        const c = v.listing?.category?.toLowerCase?.();
+        const c = v.listing?.categoryId ?? null;
         if (c) freq[c] = (freq[c] ?? 0) + 1;
       }
 
@@ -113,7 +113,7 @@ export class RecommendationsService {
     }
 
     const categoryListings = await this.prisma.listing.findMany({
-      where: { status: 'active', category: { in: topCategories } },
+      where: { status: 'active', categoryId: { in: topCategories } },
       include: { images: true },
       orderBy: [
         { views: 'desc' },
@@ -137,8 +137,8 @@ export class RecommendationsService {
     );
 
     const sorted = unique.sort((a, b) => {
-      const aCat = topCategories.includes(a.category.toLowerCase()) ? 1 : 0;
-      const bCat = topCategories.includes(b.category.toLowerCase()) ? 1 : 0;
+      const aCat = topCategories.includes(a.categoryId ?? '') ? 1 : 0;
+      const bCat = topCategories.includes(b.categoryId ?? '') ? 1 : 0;
       if (aCat !== bCat) return bCat - aCat;
       return b.views - a.views;
     });

@@ -1,11 +1,42 @@
+// src/modules/listings/listings.module.ts
+
 import { Module } from '@nestjs/common';
-import { ListingsService } from './listings.service';
-import { ListingsController } from './listings.controller';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SearchModule } from '../search/search.module';
+
+// --- Контролери ---
+import { ListingsController } from './listings.controller';
+import { ListingsModerationController } from './listings-moderation.controller'; // 👈 Новий
+
+// --- Сервіси ---
+import { ListingsService } from './listings.service';
+import { ListingsAnalyticsService } from './listings-analytics.service';
+import { ListingsDiscoveryService } from './listings-discovery.service';
+import { ListingsModerationService } from './listings-moderation.service'; // 👈 Новий
 
 @Module({
-  controllers: [ListingsController],
-  providers: [ListingsService, PrismaService],
-  exports: [ListingsService], // 👈 нужно, чтобы сервис можно было использовать в других модулях
+  imports: [
+    SearchModule, // Надає 'SearchService'
+  ],
+  controllers: [
+    ListingsController, // Публічний контролер
+    ListingsModerationController, // 👈 Контролер для адмінки
+  ],
+  providers: [
+    PrismaService,
+
+    // Всі наші сервіси, пов'язані з оголошеннями
+    ListingsService,
+    ListingsAnalyticsService,
+    ListingsDiscoveryService,
+    ListingsModerationService, // 👈 Новий сервіс
+  ],
+  exports: [
+    // Експортуємо всі, щоб їх можна було використовувати в інших модулях
+    ListingsService,
+    ListingsAnalyticsService,
+    ListingsDiscoveryService,
+    ListingsModerationService,
+  ],
 })
 export class ListingsModule {}

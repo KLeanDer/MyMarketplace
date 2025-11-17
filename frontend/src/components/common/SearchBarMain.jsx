@@ -1,18 +1,33 @@
 import { MapPin, Search } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function SearchBarMain({ compact = false }) {
   const [region, setRegion] = useState("Всі регіони");
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+
+    const params = new URLSearchParams();
+    params.set("q", query.trim());
+    if (region && region !== "Всі регіони") params.set("city", region);
+
+    navigate(`/search?${params.toString()}`);
+  };
 
   return (
-    <div
+    <form
+      onSubmit={handleSearch}
       className={`flex items-center gap-3 ${
         compact ? "w-full" : "w-[90%] sm:w-[75%] md:w-[700px]"
       }`}
     >
-      {/* === Кнопка регіону === */}
+      {/* === Кнопка регіону (поки статична) === */}
       <button
+        type="button"
         className={`flex items-center gap-2 px-4 py-3 rounded-full transition-all whitespace-nowrap border border-neutral-200 bg-white/80 backdrop-blur-md hover:bg-neutral-100
           ${compact ? "text-sm" : "text-[15px]"}
         `}
@@ -25,7 +40,7 @@ export default function SearchBarMain({ compact = false }) {
       <div className="relative flex-1">
         <Search
           size={20}
-          className="absolute left-5 top-1/2 -translate-y-1/2 text-neutral-400"
+          className="absolute left-5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
         />
         <input
           type="text"
@@ -37,6 +52,6 @@ export default function SearchBarMain({ compact = false }) {
           `}
         />
       </div>
-    </div>
+    </form>
   );
 }

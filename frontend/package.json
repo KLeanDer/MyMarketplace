@@ -8,10 +8,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "axios": "^1.13.0",
     "framer-motion": "^12.23.22",
     "lucide-react": "^0.544.0",
+    "nsfwjs": "^4.2.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
+    "react-helmet-async": "^2.0.5",
     "react-router-dom": "^6.22.3",
     "socket.io-client": "^4.8.1"
   },
